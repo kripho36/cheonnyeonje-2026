@@ -336,6 +336,39 @@ body.mode-show .nav{background:#000}
 .tl-s{font-size:12.5px;color:rgba(255,255,255,.62);line-height:1.5}
 .now-tag{padding:2px 8px;border-radius:9px;background:#fff;color:#4B3BB8;font-size:11px;font-weight:900}
 .tl-note{margin:16px 0 0;font-size:12.5px;color:rgba(255,255,255,.55);line-height:1.6}
+/* 하루 일정: 밝은 바탕 + 큰 시작 시간 + 세로 타임라인 */
+.sec.sched{background:linear-gradient(180deg,#fff 0%,#F8F5FF 100%);color:var(--ink)}
+.sched .o1{background:radial-gradient(circle,rgba(124,92,255,.10),rgba(124,92,255,0) 66%)}
+.sched .o2{background:radial-gradient(circle,rgba(255,126,182,.10),rgba(255,126,182,0) 66%)}
+.sched .eyebrow{color:var(--vio)}
+.sched .sp{color:var(--ink2)}
+.sched .c-booth{--cc:#7C5CFF;--cd:#5B3FE0;--cs:#EFEBFF}
+.sched .c-meal{--cc:#F0A93B;--cd:#A9670C;--cs:#FFF3D9}
+.sched .c-show{--cc:#FF4F98;--cd:#D02A72;--cs:#FFE5F0}
+.sched .tl{gap:0}
+@media(min-width:900px){.sched .tl{grid-template-columns:1fr 1fr;grid-auto-flow:column;grid-template-rows:repeat(var(--rows,5),auto);gap:0 40px}}
+.sched .tli{position:relative;grid-template-columns:150px 1fr;padding:18px 10px 18px 36px;border-radius:0;background:none;border:0;border-bottom:1px solid #ECE8F7}
+.sched .tli::before{content:"";position:absolute;left:12px;top:0;bottom:0;width:2px;background:#E1D9F8}
+.sched .tli:first-child::before{top:50%}
+.sched .tli:last-child::before{bottom:50%}
+@media(min-width:900px){.sched .tli.cs::before{top:50%}.sched .tli.ce::before{bottom:50%}}
+.sched .tli::after{content:"";position:absolute;left:6px;top:50%;width:14px;height:14px;margin-top:-7px;border-radius:50%;background:#fff;border:3px solid var(--cc);box-sizing:border-box}
+.sched .tl-time{display:flex;align-items:baseline;gap:6px;min-width:0;color:#9A95B5}
+.sched .tl-time b{font-size:27px;font-weight:800;letter-spacing:-.02em;background:linear-gradient(100deg,#7C5CFF,#FF6FAE);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sched .tl-time .dash{display:none}
+.sched .tl-time i{font-style:normal;font-size:12.5px;font-weight:600;color:#9A95B5}
+.sched .tl-time i::before{content:"~ "}
+.sched .c-meal .tl-time b{background:none;color:#C9C4DC}
+.sched .tl-t{color:var(--ink);gap:7px}
+.sched .tl-s{color:#6E6893}
+.sched .cat{font-size:11px;font-weight:800;padding:2px 8px;border-radius:9px;background:var(--cs);color:var(--cd)}
+.sched .tli.now{border-radius:16px;border-bottom-color:transparent;background:linear-gradient(120deg,#EEE8FF,#FFE8F2)}
+.sched .tli.now::after{background:#FF4F98;border-color:#fff;box-shadow:0 0 0 4px rgba(255,79,152,.3);animation:tlPulse 1.8s infinite}
+@keyframes tlPulse{50%{box-shadow:0 0 0 9px rgba(255,79,152,0)}}
+.sched .now-tag{background:var(--ink);color:#fff}
+.sched .tl-note{color:var(--ink3)}
+@media(max-width:420px){.sched .tli{grid-template-columns:104px 1fr;padding-right:6px}.sched .tl-time{flex-direction:column;gap:0}.sched .tl-time b{font-size:24px}}
+@media(prefers-reduced-motion:reduce){.sched .tli.now::after{animation:none}}
 
 /* ---------- 공연 히어로 ---------- */
 .hero{position:relative;overflow:hidden;min-height:calc(100vh - var(--hh));min-height:calc(100svh - var(--hh));display:flex;align-items:center;padding:64px 0 48px;background:var(--night);color:#fff}
@@ -746,16 +779,17 @@ function KST(mo,d,h,mi){return Date.UTC(2026,mo-1,d,h-9,mi||0)}
 function T(h,m){return KST(12,29,h,m)}
 var CUTOFF=T(15,40);
 var SLOTS=[
-  {s:T(8,30), e:T(9,0),  time:'08:30 – 09:00', t:'부스 준비', sub:'각 부스 운영 준비 시간', live:'부스 준비 중 · 09:00 오픈'},
-  {s:T(9,0),  e:T(10,30),time:'09:00 – 10:30', t:'1타임', sub:'오전 부스 운영', live:'지금 1타임 부스 운영 중'},
-  {s:T(10,30),e:T(12,0), time:'10:30 – 12:00', t:'2타임', sub:'오전 부스 운영', live:'지금 2타임 부스 운영 중'},
-  {s:T(12,0), e:T(13,0), time:'12:00 – 13:00', t:'점심시간', sub:'', live:'점심시간 · 13:00 3타임'},
-  {s:T(13,0), e:T(14,15),time:'13:00 – 14:15', t:'3타임', sub:'런닝맨 및 부스 운영', live:'지금 3타임 · 런닝맨 & 부스'},
-  {s:T(14,15),e:T(15,30),time:'14:15 – 15:30', t:'4타임', sub:'학생 주도 행사 · 지원 상황에 따라 개최 여부가 확정돼요', live:'지금 4타임 · 학생 주도 행사'},
-  {s:T(16,0), e:T(17,30),time:'16:00 – 17:30', t:'1부 공연', sub:'예지관 체육관', live:'지금 1부 공연 중 · 체육관'},
-  {s:T(17,30),e:T(19,0), time:'17:30 – 19:00', t:'저녁시간', sub:'', live:'저녁시간 · 19:00 2부'},
-  {s:T(19,0), e:T(21,0), time:'19:00 – 21:00', t:'2부 공연', sub:'예지관 체육관', live:'지금 2부 공연 중 · 체육관'}
+  {s:T(8,30), e:T(9,0),  time:'08:30 – 09:00', t:'부스 준비', c:'booth', sub:'각 부스 운영 준비 시간', live:'부스 준비 중 · 09:00 오픈'},
+  {s:T(9,0),  e:T(10,30),time:'09:00 – 10:30', t:'1타임', c:'booth', sub:'오전 부스 운영', live:'지금 1타임 부스 운영 중'},
+  {s:T(10,30),e:T(12,0), time:'10:30 – 12:00', t:'2타임', c:'booth', sub:'오전 부스 운영', live:'지금 2타임 부스 운영 중'},
+  {s:T(12,0), e:T(13,0), time:'12:00 – 13:00', t:'점심시간', c:'meal', sub:'', live:'점심시간 · 13:00 3타임'},
+  {s:T(13,0), e:T(14,15),time:'13:00 – 14:15', t:'3타임', c:'booth', sub:'런닝맨 및 부스 운영', live:'지금 3타임 · 런닝맨 & 부스'},
+  {s:T(14,15),e:T(15,30),time:'14:15 – 15:30', t:'4타임', c:'booth', sub:'학생 주도 행사 · 지원 상황에 따라 개최 여부가 확정돼요', live:'지금 4타임 · 학생 주도 행사'},
+  {s:T(16,0), e:T(17,30),time:'16:00 – 17:30', t:'1부 공연', c:'show', sub:'예지관 체육관', live:'지금 1부 공연 중 · 체육관'},
+  {s:T(17,30),e:T(19,0), time:'17:30 – 19:00', t:'저녁시간', c:'meal', sub:'', live:'저녁시간 · 19:00 2부'},
+  {s:T(19,0), e:T(21,0), time:'19:00 – 21:00', t:'2부 공연', c:'show', sub:'예지관 체육관', live:'지금 2부 공연 중 · 체육관'}
 ];
+var SCAT={booth:'부스',meal:'쉬는 시간',show:'공연'};
 function dayNo(ms){return Math.floor((ms+9*3600e3)/864e5)}
 function liveText(now){
   var dd=dayNo(T(12,0))-dayNo(now);
@@ -1858,7 +1892,11 @@ function goMap(cb,instant){
 }
 function schedHTML(){
   return '<div class="orb o1"></div><div class="orb o2"></div><div class="wrap"><div class="eyebrow">TIMETABLE</div><h2 class="sh">12월 29일 (화), 하루 일정</h2><p class="sp">오전에는 부스, 오후에는 공연. 지금 진행 중인 순서가 빛나요.</p>'+
-        '<ol class="tl">'+SLOTS.map(function(s,i){return '<li class="tli" data-i="'+i+'"><span class="tl-time">'+s.time+'</span><span class="tl-t">'+s.t+'</span><span class="tl-s">'+(s.sub||'&nbsp;')+'</span></li>'}).join('')+'</ol>'+
+        '<ol class="tl" style="--rows:'+Math.ceil(SLOTS.length/2)+'">'+SLOTS.map(function(s,i){
+          /* PC에서는 두 줄(왼쪽 위→아래, 오른쪽 위→아래)로 이어지는 타임라인: 각 줄의 첫·끝 칸 표시 */
+          var half=Math.ceil(SLOTS.length/2),tm=s.time.split(' – ');
+          var cs=(i===0||i===half)?' cs':'',ce=(i===half-1||i===SLOTS.length-1)?' ce':'';
+          return '<li class="tli c-'+(s.c||'booth')+cs+ce+'" data-i="'+i+'"><span class="tl-time"><b>'+tm[0]+'</b><span class="dash"> – </span><i>'+(tm[1]||'')+'</i></span><span class="tl-t">'+s.t+'<span class="cat">'+(SCAT[s.c]||'부스')+'</span></span><span class="tl-s">'+(s.sub||'&nbsp;')+'</span></li>'}).join('')+'</ol>'+
     '<p class="tl-note">※ 1부·2부의 세부 진행 시간은 추후 안내될 예정입니다.</p></div>';
 }
 function footHTML(to){
